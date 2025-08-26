@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title layout:fragment="title" th:text="${promocionProducto.idPromocionProducto == null ? 'Nueva Relación' : 'Editar Relación'}">Formulario</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title" th:text="${promocionProducto.idPromocionProducto == null ? 'Nueva Relación Promoción-Producto' : 'Editar Relación Promoción-Producto'}">Formulario</h3>
+            </div>
+            <div class="card-body">
+                <div class="container mt-4">
+                    <form th:action="${promocionProducto.idPromocionProducto == null ? '/PuntoDeVenta/promocionproducto/guardar' : '/PuntoDeVenta/promocionproducto/actualizar/' + promocionProducto.idPromocionProducto}" 
+                          method="post" th:object="${promocionProducto}">
+                        
+                        <div class="mb-3">
+                            <label for="idPromocion" class="form-label">Promoción</label>
+                            <select class="form-select" id="idPromocion" 
+                                    th:field="*{idPromocion}" required>
+                                <option value="">Seleccione una promoción...</option>
+                                <option th:each="promocion : ${promociones}" 
+                                        th:value="${promocion.idPromocion}"
+                                        th:text="${promocion.nombre}"></option>
+                            </select>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="idProducto" class="form-label">Producto (Opcional)</label>
+                                    <select class="form-select" id="idProducto" 
+                                            th:field="*{idProducto}">
+                                        <option value="">Seleccione un producto...</option>
+                                        <option th:each="producto : ${productos}" 
+                                                th:value="${producto.idProducto}"
+                                                th:text="${producto.descripcion}"></option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="idLineaProducto" class="form-label">Línea de Producto (Opcional)</label>
+                                    <select class="form-select" id="idLineaProducto" 
+                                            th:field="*{idLineaProducto}">
+                                        <option value="">Seleccione una línea...</option>
+                                        <option th:each="linea : ${lineasProducto}" 
+                                                th:value="${linea.ID_LineaProducto}"
+                                                th:text="${linea.nombre}"></option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Debe seleccionar al menos un producto o una línea de producto.
+                        </div>
+                        
+                        <div th:if="${#fields.hasErrors('global')}" class="alert alert-danger">
+                            <span th:errors="*{global}"></span>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a th:href="@{/promocionproducto/}" class="btn btn-secondary me-md-2">Cancelar</a>
+                            <button type="submit" class="btn btn-primary">
+                                <span th:text="${promocionProducto.idPromocionProducto == null ? 'Guardar' : 'Actualizar'}"></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

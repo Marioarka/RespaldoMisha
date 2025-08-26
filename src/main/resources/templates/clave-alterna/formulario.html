@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title th:text="${modo == 'nueva' ? 'Nueva Clave Alterna' : 'Editar Clave Alterna'}">Formulario</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Contenido específico de la página -->
+    <div layout:fragment="content">
+        <div class="container mt-4">
+            <!-- Mensajes flash -->
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            
+            <!-- Info del producto -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="card-title" th:text="${producto.descripcion}"></h2>
+                    <p class="card-text">
+                        <strong>Código principal:</strong> <span th:text="${producto.codigoBarras}"></span><br>
+                        <strong>Línea:</strong> <span th:text="${producto.lineaProductoNombre}"></span>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Formulario -->
+            <div class="card">
+                <div th:classappend="${modo == 'nueva' ? 'bg-success' : 'bg-primary'}" class="card-header text-white">
+                    <h3 class="mb-0" th:text="${modo == 'nueva' ? 'Nueva Clave Alterna' : 'Editar Clave Alterna'}"></h3>
+                </div>
+                <div class="card-body">
+                    <form th:action="${modo == 'nueva' ? '/PuntoDeVenta/claves-alternas/guardar' : '/PuntoDeVenta/claves-alternas/actualizar/' + claveAlterna.idClaveAlterna}" 
+                          method="post">
+                        <input type="hidden" th:field="${claveAlterna.idProducto}">
+                        
+                        <div class="mb-3">
+                            <label for="codigoAlterno" class="form-label">Código Alterno</label>
+                            <input type="text" class="form-control" id="codigoAlterno" 
+                                   th:field="${claveAlterna.codigoAlterno}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">Descripción (Opcional)</label>
+                            <input type="text" class="form-control" id="descripcion" 
+                                   th:field="${claveAlterna.descripcion}">
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a th:href="@{/claves-alternas/producto/{id}(id=${claveAlterna.idProducto})}" 
+                               class="btn btn-secondary me-md-2">Cancelar</a>
+                            <button type="submit" class="btn btn-primary">
+                                <span th:text="${modo == 'nueva' ? 'Guardar' : 'Actualizar'}"></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts específicos (opcional) -->
+    <div layout:fragment="scripts">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    </div>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Registrar Nueva Compra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .search-results {
+            position: absolute;
+            width: 100%;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 0 0 5px 5px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            display: none;
+        }
+        .search-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        .search-item:hover {
+            background-color: #f8f9fa;
+        }
+        .product-badge {
+            font-size: 0.8rem;
+        }
+        #tablaDetalles {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h1 class="mb-4">Registrar Nueva Compra</h1>
+        
+        <form th:action="@{/compras/guardar}" th:object="${compraForm}" method="post" id="compraForm">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Número de Factura</label>
+                    <input type="text" th:field="*{numeroFactura}" class="form-control" required>
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label">Proveedor</label>
+                    <select th:field="*{idProveedor}" class="form-select" required>
+                        <option value="">Seleccione un proveedor</option>
+                        <option th:each="prov : ${proveedores}" 
+                                th:value="${prov.idProveedor}"
+                                th:text="${prov.razonSocial}"></option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Sección de búsqueda de productos -->
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Agregar Productos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="search-container">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" id="buscarProducto" class="form-control" 
+                                   placeholder="Buscar productos por código o descripción...">
+                            <button class="btn btn-outline-secondary" type="button" id="limpiarBusqueda">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        </div>
+                        <div class="search-results" id="resultadosBusqueda"></div>
+                    </div>
+                    
+                    <div class="alert alert-info" id="sinProductos">
+                        <i class="bi bi-info-circle"></i> No se han agregado productos a la compra
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección de detalles de la compra -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Detalles de la Compra</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table" id="tablaDetalles">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th width="120px">Cantidad</th>
+                                    <th width="150px">Precio Unitario</th>
+                                    <th width="100px">IVA</th>
+                                    <th width="120px">Subtotal</th>
+                                    <th width="120px">Total</th>
+                                    <th width="50px"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="detallesBody">
+                                <!-- Los detalles se agregarán dinámicamente -->
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-active">
+                                    <td colspan="4" class="text-end fw-bold">Totales:</td>
+                                    <td class="fw-bold" id="subtotalTotal">$0.00</td>
+                                    <td class="fw-bold" id="totalTotal">$0.00</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <a th:href="@{/compras/}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary" id="btnGuardar" disabled>
+                    <i class="bi bi-save"></i> Guardar Compra
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    $(document).ready(function() {
+        let detalles = [];
+        let searchTimeout;
+        
+        // Inicializar detalles si hay errores de validación
+        const detallesIniciales = [[${compraForm.detalles}]];
+        if (detallesIniciales && detallesIniciales.length > 0) {
+            detalles = detallesIniciales;
+            actualizarTablaDetalles();
+        }
+        
+        // Buscar productos
+        $('#buscarProducto').on('input', function() {
+            clearTimeout(searchTimeout);
+            const termino = $(this).val().trim();
+            
+            if (termino.length < 2) {
+                $('#resultadosBusqueda').hide().empty();
+                return;
+            }
+            
+            $('#resultadosBusqueda').html('<div class="search-item text-center p-3"><div class="spinner-border spinner-border-sm"></div> Buscando productos...</div>').show();
+            
+            searchTimeout = setTimeout(() => {
+                $.get('/PuntoDeVenta/compras/buscar-productos', { q: termino })
+                    .done(function(productos) {
+                        $('#resultadosBusqueda').empty();
+                        
+                        if (productos.length === 0) {
+                            $('#resultadosBusqueda').html('<div class="search-item text-muted">No se encontraron productos</div>');
+                            return;
+                        }
+                        
+                        productos.forEach(function(producto) {
+                            const yaAgregado = detalles.some(d => d.idProducto === producto.idProducto);
+                            const itemClass = yaAgregado ? 'search-item text-muted bg-light' : 'search-item';
+                            
+                            $('#resultadosBusqueda').append(`
+                                <div class="${itemClass}" data-id="${producto.idProducto}" 
+                                     data-codigo="${producto.codigoBarras || ''}" 
+                                     data-descripcion="${producto.descripcion || ''}" 
+                                     data-precio="${producto.precioCompra || 0}">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <strong>${producto.descripcion || 'Sin descripción'}</strong><br>
+                                            <small class="text-muted">${producto.codigoBarras || 'N/A'}</small>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge bg-primary product-badge">$${(producto.precioCompra || 0).toFixed(2)}</span>
+                                            <span class="badge bg-secondary product-badge">Stock: ${producto.stockActual || 0}</span>
+                                            ${yaAgregado ? '<span class="badge bg-success product-badge">Agregado</span>' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `);
+                        });
+                    })
+                    .fail(function() {
+                        $('#resultadosBusqueda').html('<div class="search-item text-danger">Error al buscar productos</div>');
+                    });
+            }, 300);
+        });
+        
+        // Limpiar búsqueda
+        $('#limpiarBusqueda').click(function() {
+            $('#buscarProducto').val('').focus();
+            $('#resultadosBusqueda').hide().empty();
+        });
+        
+        // Ocultar resultados al hacer clic fuera
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('.search-container').length) {
+                $('#resultadosBusqueda').hide();
+            }
+        });
+        
+        // Agregar producto al hacer clic en un resultado
+        $(document).on('click', '.search-item:not(.text-muted)', function() {
+            const producto = {
+                idProducto: $(this).data('id'),
+                codigoBarras: $(this).data('codigo'),
+                descripcion: $(this).data('descripcion'),
+                cantidad: 1,
+                costoUnitario: parseFloat($(this).data('precio')),
+                aplicaIva: true,
+                subtotal: parseFloat($(this).data('precio')),
+                iva: parseFloat($(this).data('precio')) * 0.16,
+                total: parseFloat($(this).data('precio')) * 1.16
+            };
+            
+            detalles.push(producto);
+            actualizarTablaDetalles();
+            
+            // Limpiar y mantener el foco
+            $('#buscarProducto').val('').focus();
+            $('#resultadosBusqueda').hide().empty();
+        });
+        
+        // Actualizar cantidades y precios
+        $(document).on('change', '.cantidad, .precio, .iva-check', function() {
+            const index = $(this).data('index');
+            const detalle = detalles[index];
+            
+            detalle.cantidad = parseFloat($(this).closest('tr').find('.cantidad').val()) || 0;
+            detalle.costoUnitario = parseFloat($(this).closest('tr').find('.precio').val()) || 0;
+            detalle.aplicaIva = $(this).closest('tr').find('.iva-check').is(':checked');
+            
+            // Recalcular valores
+            detalle.subtotal = detalle.cantidad * detalle.costoUnitario;
+            detalle.iva = detalle.aplicaIva ? detalle.subtotal * 0.16 : 0;
+            detalle.total = detalle.subtotal + detalle.iva;
+            
+            actualizarTablaDetalles();
+        });
+        
+        // Eliminar detalle
+        $(document).on('click', '.btn-eliminar', function() {
+            const index = $(this).data('index');
+            detalles.splice(index, 1);
+            actualizarTablaDetalles();
+        });
+        
+        // Función para actualizar la tabla de detalles
+        function actualizarTablaDetalles() {
+            $('#detallesBody').empty();
+            
+            if (detalles.length === 0) {
+                $('#sinProductos').show();
+                $('#tablaDetalles').hide();
+                $('#btnGuardar').prop('disabled', true);
+            } else {
+                $('#sinProductos').hide();
+                $('#tablaDetalles').show();
+                $('#btnGuardar').prop('disabled', false);
+            }
+            
+            let subtotal = 0;
+            let ivaTotal = 0;
+            let total = 0;
+            
+            detalles.forEach((detalle, index) => {
+                $('#detallesBody').append(`
+                    <tr>
+                        <td>
+                            ${detalle.descripcion}<br>
+                            <small class="text-muted">${detalle.codigoBarras}</small>
+                            <input type="hidden" name="detalles[${index}].idProducto" value="${detalle.idProducto}">
+                            <input type="hidden" name="detalles[${index}].cantidad" value="${detalle.cantidad}">
+                            <input type="hidden" name="detalles[${index}].costoUnitario" value="${detalle.costoUnitario}">
+                            <input type="hidden" name="detalles[${index}].aplicaIva" value="${detalle.aplicaIva}">
+                            <input type="hidden" name="detalles[${index}].subtotal" value="${detalle.subtotal}">
+                            <input type="hidden" name="detalles[${index}].iva" value="${detalle.iva}">
+                            <input type="hidden" name="detalles[${index}].total" value="${detalle.total}">
+                        </td>
+                        <td>
+                            <input type="number" class="form-control cantidad" data-index="${index}" 
+                                   value="${detalle.cantidad}" min="0.01" step="0.01" required>
+                        </td>
+                        <td>
+                            <input type="number" class="form-control precio" data-index="${index}" 
+                                   value="${detalle.costoUnitario.toFixed(2)}" min="0.01" step="0.01" required>
+                        </td>
+                        <td>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input iva-check" type="checkbox" 
+                                       data-index="${index}" ${detalle.aplicaIva ? 'checked' : ''}>
+                            </div>
+                        </td>
+                        <td>$${detalle.subtotal.toFixed(2)}</td>
+                        <td>$${detalle.total.toFixed(2)}</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-danger btn-eliminar" data-index="${index}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `);
+                
+                subtotal += detalle.subtotal;
+                ivaTotal += detalle.iva;
+                total += detalle.total;
+            });
+            
+            $('#subtotalTotal').text(`$${subtotal.toFixed(2)}`);
+            $('#totalTotal').text(`$${total.toFixed(2)}`);
+        }
+        
+        // Validar el formulario antes de enviar
+        $('#compraForm').on('submit', function(e) {
+            if (detalles.length === 0) {
+                e.preventDefault();
+                alert('Debe agregar al menos un producto a la compra');
+                return false;
+            }
+            
+            // Validar que todos los campos requeridos estén completos
+            const numeroFactura = $('input[name="numeroFactura"]').val();
+            const idProveedor = $('select[name="idProveedor"]').val();
+            
+            if (!numeroFactura || !idProveedor) {
+                e.preventDefault();
+                alert('Complete todos los campos requeridos');
+                return false;
+            }
+            
+            return true;
+        });
+        
+        // Inicializar tabla
+        actualizarTablaDetalles();
+    });
+    </script>
+</body>
+</html>

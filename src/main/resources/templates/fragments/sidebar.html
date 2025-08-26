@@ -1,0 +1,72 @@
+<aside class="main-sidebar" th:fragment="sidebar">
+  <ul class="sidebar-menu">
+    <li>
+      <a th:href="@{/}">
+        <i class="fas fa-star"></i> Inicio
+      </a>
+    </li>
+    <li>
+      <a href="#">
+        <i class="fas fa-users"></i> Usuarios
+      </a>
+    </li>
+     <li>
+      <a th:href="@{/productos/}">
+        <i class="fas fa-pencil-ruler"></i> Productos
+      </a>
+    </li>
+     <li>
+      <a th:href="@{/ventas/venta}">
+        <i class="fas fa-shopping-cart"></i> Realizar venta
+      </a>
+    </li>
+     <li>
+      <a th:href="@{/ventas/}">
+        <i class="fas fa-shopping-cart"></i> Consulta venta
+      </a>
+    </li>
+    
+    <li>
+      <a th:href="@{/compras/nueva}">
+        <i class="fas fa-tags"></i> Realiza Compra
+      </a>
+    </li>
+    
+    <li>
+      <a th:href="@{/compras/}">
+        <i class="fas fa-tags"></i> Consulta Compra
+      </a>
+    </li>
+      <li>
+      <a th:href="@{/lineas/}">
+        <i class="fas fa-search"></i> Linea de Producto
+      </a>
+    </li>
+     
+        <li>
+      <a th:href="@{/promociones/}">
+        <i class="fas fa-percent"></i> Promociones
+      </a>
+    </li>
+      <li>
+      <a th:href="@{/promocionproducto/}">
+        <i class="fas fa-percent"></i> Agrega Una Promoción a un producto
+      </a>
+    </li>
+     <li>
+      <a th:href="@{/proveedores/}">
+        <i class="fa fa-truck"></i> Proveedores
+      </a>
+    </li>
+     <li>
+      <a th:href="@{/devoluciones/}">
+        <i class="fas fa-undo"></i> Devoluciones
+      </a>
+    </li>
+    <li>
+      <a href="#">
+        <i class="fas fa-chart-bar"></i> Reportes
+      </a>
+    </li>
+  </ul>
+</aside>

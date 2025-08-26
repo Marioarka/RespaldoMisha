@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title layout:fragment="title">Inicio</title>
+</head>
+<body>
+    <!-- Contenido específico de la página -->
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Bienvenido</h3>
+            </div>
+            <div class="card-body">
+            <div class="container mt-4">
+        <!-- Mensajes flash -->
+        <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${mensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        
+        <!-- Info de la promoción -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="card-title" th:text="${promocion.nombre}"></h2>
+                <p class="card-text">
+                    <strong>Descuento:</strong> 
+                    <span th:if="${promocion.tipoDescuento.name() == 'PORCENTAJE'}" 
+                          th:text="${promocion.valorDescuento} + '%'"></span>
+                    <span th:if="${promocion.tipoDescuento.name() == 'MONTO_FIJO'}" 
+                          th:text="'$' + ${#numbers.formatDecimal(promocion.valorDescuento, 1, 2)}"></span>
+                    <br>
+                    <strong>Vigencia:</strong> 
+                    <span th:text="${#temporals.format(promocion.fechaInicio, 'dd/MM/yyyy')} + ' - ' + 
+                                  ${#temporals.format(promocion.fechaFin, 'dd/MM/yyyy')}"></span>
+                </p>
+                <a th:href="@{/promociones/}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Volver a Promociones
+                </a>
+            </div>
+        </div>
+        
+        <!-- Formulario para agregar productos/líneas -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Agregar Productos/Líneas</h5>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/promociones/productos/agregar}" method="post">
+                    <input type="hidden" name="idPromocion" th:value="${promocion.idPromocion}">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="idProducto" class="form-label">Producto</label>
+                                <select class="form-select" id="idProducto" name="idProducto">
+                                    <option value="">Seleccione un producto...</option>
+                                    <option th:each="producto : ${productos}" 
+                                            th:value="${producto.idProducto}"
+                                            th:text="${producto.descripcion} + ' (' + ${producto.codigoBarras} + ')'"></option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="idLineaProducto" class="form-label">Línea de Producto</label>
+                                <select class="form-select" id="idLineaProducto" name="idLineaProducto">
+                                    <option value="">Seleccione una línea...</option>
+                                    <option th:each="linea : ${lineasProducto}" 
+                                            th:value="${linea.ID_LineaProducto}"
+                                            th:text="${linea.nombre}"></option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Agregar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Lista de productos/líneas en promoción -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Productos/Líneas en Promoción</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Nombre</th>
+                                <th>Código</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Aquí deberías listar los productos/líneas asociados a esta promoción -->
+                            <tr>
+                                <td colspan="4" class="text-center">No hay productos/líneas asociados</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts específicos (opcional) -->
+    <div layout:fragment="scripts">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
+          
+        </script>
+    </div>
+</body>
+</html>

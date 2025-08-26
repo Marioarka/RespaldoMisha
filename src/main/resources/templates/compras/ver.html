@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle de Compra</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+    
+
+    <div class="container mt-4">
+        <h2>Detalle de Compra</h2>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>Información General</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>Factura:</strong> <span th:text="${compra.numeroFactura}"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Fecha:</strong> <span th:text="${#temporals.format(compra.fechaCompra, 'dd/MM/yyyy')}"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Proveedor:</strong> <span th:text="${compra.proveedorNombre}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <table class="table table-striped">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Producto</th>
+                    <th>Código</th>
+                    <th>Cantidad</th>
+                    <th>Costo Unitario</th>
+                    <th>IVA</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="detalle : ${compra.detalles}">
+                    <td th:text="${detalle.productoNombre}"></td>
+                    <td th:text="${detalle.codigoBarras}"></td>
+                    <td th:text="${detalle.cantidad}"></td>
+                    <td th:text="${#numbers.formatCurrency(detalle.costoUnitario)}"></td>
+                    <td th:text="${detalle.aplicaIva} ? 'Sí' : 'No'"></td>
+                    <td th:text="${#numbers.formatCurrency(detalle.subtotal)}"></td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="text-right"><strong>Subtotal:</strong></td>
+                    <td th:text="${#numbers.formatCurrency(compra.subtotal)}"></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="text-right"><strong>IVA:</strong></td>
+                    <td th:text="${#numbers.formatCurrency(compra.ivaTotal)}"></td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="text-right"><strong>Total:</strong></td>
+                    <td th:text="${#numbers.formatCurrency(compra.total)}"></td>
+                </tr>
+            </tfoot>
+        </table>
+        
+        <div class="text-center mt-3">
+            <a th:href="@{/compras/}" class="btn btn-primary">Volver</a>
+        </div>
+    </div>
+</body>
+</html>

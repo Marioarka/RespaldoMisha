@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title layout:fragment="title">Inicio</title>
+</head>
+<body>
+    <!-- Contenido específico de la página -->
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Bienvenido</h3>
+            </div>
+            <div class="card-body">
+              <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Detalle de Compra #<span th:text="${compra.idCompra}"></span></h1>
+            <a th:href="@{/compras}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+        
+        <!-- Información general -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Información General</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>Número de Factura:</strong> <span th:text="${compra.numeroFactura}"></span></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Fecha de Compra:</strong> 
+                            <span th:text="${#temporals.format(compra.fechaCompra, 'dd/MM/yyyy')}"></span>
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Proveedor:</strong> <span th:text="${compra.proveedor.razonSocial}"></span></p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>Subtotal:</strong> 
+                            <span th:text="${#numbers.formatCurrency(compra.subtotal)}"></span>
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>IVA:</strong> 
+                            <span th:text="${#numbers.formatCurrency(compra.iva)}"></span>
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Total:</strong> 
+                            <span th:text="${#numbers.formatCurrency(compra.total)}"></span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Detalles de productos -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Productos Comprados</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unitario</th>
+                                <th>IVA</th>
+                                <th>Subtotal</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="detalle : ${compra.detalles}">
+                                <td>
+                                    <span th:text="${detalle.producto.descripcion}"></span><br>
+                                    <small class="text-muted" th:text="${detalle.producto.codigoBarras}"></small>
+                                </td>
+                                <td th:text="${detalle.cantidad}"></td>
+                                <td th:text="${#numbers.formatCurrency(detalle.costoUnitario)}"></td>
+                                <td>
+                                    <span th:if="${detalle.aplicaIva}" class="badge bg-success">Sí</span>
+                                    <span th:unless="${detalle.aplicaIva}" class="badge bg-secondary">No</span>
+                                </td>
+                                <td th:text="${#numbers.formatCurrency(detalle.subtotal)}"></td>
+                                <td th:text="${#numbers.formatCurrency(detalle.total)}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Botones de acción -->
+        <div class="d-flex justify-content-end mt-3">
+            <a th:href="@{/compras/imprimir/{id}(id=${compra.idCompra})}" 
+               class="btn btn-outline-primary me-2">
+                <i class="bi bi-printer"></i> Imprimir
+            </a>
+            <a th:href="@{/compras/editar/{id}(id=${compra.idCompra})}" 
+               class="btn btn-outline-secondary me-2">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+
+    <div layout:fragment="scripts">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
+          
+        </script>
+    </div>
+</body>
+</html>

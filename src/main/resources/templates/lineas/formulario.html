@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title layout:fragment="title">Inicio</title>
+</head>
+<body>
+    <!-- Contenido específico de la página -->
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Bienvenido</h3>
+            </div>
+            <div class="card-body">
+               <div class="container mt-4">
+        <h2 th:text="${linea.ID_LineaProducto} ? 'Editar Línea' : 'Nueva Línea'"></h2>
+        
+        <form th:action="@{/lineas/guardarLinea}" method="post" th:object="${linea}">
+            <input type="hidden" th:field="*{ID_LineaProducto}">
+            
+            <div class="form-group">
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" th:field="*{nombre}" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="descripcion">Descripción:</label>
+                <textarea id="descripcion" th:field="*{descripcion}" class="form-control" rows="3"></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a th:href="@{/lineas/}" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts específicos (opcional) -->
+    <div layout:fragment="scripts">
+        <script>
+          
+        </script>
+    </div>
+</body>
+</html>

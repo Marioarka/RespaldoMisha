@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title layout:fragment="title">Inicio</title>
+</head>
+<body>
+    <!-- Contenido específico de la página -->
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Bienvenido</h3>
+            </div>
+            <div class="card-body">
+                <div class="container mt-4">
+        <h1 class="mb-4">Productos</h1>
+        
+        <!-- Mensajes flash -->
+        <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${mensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        
+        <!-- Botones de acción -->
+        <div class="d-flex justify-content-between mb-3">
+            <a th:href="@{/productos/nuevo}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nuevo Producto
+            </a>
+            <a th:href="@{/productos/stock-bajo}" class="btn btn-warning">
+                <i class="bi bi-exclamation-triangle"></i> Ver Stock Bajo
+            </a>
+        </div>
+        
+        <!-- Tabla de productos -->
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Código</th>
+                        <th>Descripción</th>
+                        <th>Línea</th>
+                        <th>Precio Venta</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="producto : ${productos}">
+                        <td th:text="${producto.codigoBarras}"></td>
+                        <td th:text="${producto.descripcion}"></td>
+                        <td th:text="${producto.lineaProductoNombre}"></td>
+                        <td class="text-end" th:text="${#numbers.formatCurrency(producto.precioVenta)}"></td>
+                        <td>
+                            <span th:text="${producto.stockActual} + ' ' + ${producto.unidadMedida}"></span>
+                            <span th:if="${producto.stockActual <= producto.stockMinimo}" 
+                                  class="badge bg-danger ms-2">Mín: <span th:text="${producto.stockMinimo}"></span></span>
+                        </td>
+                        <td>
+                            <span th:if="${producto.activo}" class="badge bg-success">Activo</span>
+                            <span th:unless="${producto.activo}" class="badge bg-secondary">Inactivo</span>
+                        </td>
+                        <td>
+                            <div class="d-flex">
+                                <a th:href="@{/productos/editar/{id}(id=${producto.idProducto})}" 
+                                   class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="bi bi-pencil"></i>Editar
+                                </a>
+                                <a th:if="${producto.activo}" 
+                                   th:href="@{/productos/desactivar/{id}(id=${producto.idProducto})}" 
+                                   class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>Desactivar
+                                </a>
+                                <a th:href="@{/productos/claves/{id}(id=${producto.idProducto})}" 
+                                   class="btn btn-sm btn-outline-secondary ms-1">
+                                    <i class="bi bi-upc-scan"></i>Ver Claves
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts específicos (opcional) -->
+    <div layout:fragment="scripts">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
+          
+        </script>
+    </div>
+</body>
+</html>

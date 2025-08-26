@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title layout:fragment="title">Inicio</title>
+</head>
+<body>
+    <!-- Contenido específico de la página -->
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Bienvenido</h3>
+            </div>
+            <div class="card-body">
+                 <div class="container mt-4">
+        <h2>Líneas de Producto</h2>
+        
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        
+        <div class="mb-3">
+            <a th:href="@{/lineas/nuevaLinea}" class="btn btn-primary">Nueva Línea</a>
+        </div>
+        
+        <table class="table table-striped">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="linea : ${lineas}">
+                    <td th:text="${linea.nombre}"></td>
+                    <td th:text="${linea.descripcion}"></td>
+                    <td>
+                        <a th:href="@{/lineas/editarLinea/} + ${linea.ID_LineaProducto}" 
+                           class="btn btn-sm btn-info">Editar</a>
+                        <a th:href="@{/lineas/eliminarLinea/} + ${linea.ID_LineaProducto}" 
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('¿Eliminar esta línea?')">Eliminar</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts específicos (opcional) -->
+    <div layout:fragment="scripts">
+        <script>
+          
+        </script>
+    </div>
+</body>
+</html>

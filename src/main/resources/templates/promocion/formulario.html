@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+<title th:text="${promocionDTO.idPromocion == null ? 'Nueva Promoción' : 'Editar Promoción'}">Formulario</title>
+</head>
+<body>
+    <!-- Contenido específico de la página -->
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Bienvenido</h3>
+            </div>
+            <div class="card-body">
+           <div class="container mt-4">
+        <h1 class="mb-4" th:text="${promocionDTO.idPromocion == null ? 'Nueva Promoción' : 'Editar Promoción'}">Formulario</h1>
+        
+        <form th:action="${promocionDTO.idPromocion == null ? '/PuntoDeVenta/promociones/guardar' : '/PuntoDeVenta/promociones/actualizar/' + promocionDTO.idPromocion}" 
+              method="post" th:object="${promocionDTO}">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="nombre" 
+                               th:field="*{nombre}" required>
+                        <div th:if="${#fields.hasErrors('nombre')}" class="invalid-feedback d-block">
+                            <span th:errors="*{nombre}"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="tipoDescuento" class="form-label">Tipo de Descuento</label>
+                        <select class="form-select" id="tipoDescuento" 
+                                th:field="*{tipoDescuento}" required>
+                            <option value="">Seleccione un tipo...</option>
+                            <option th:each="tipo : ${tiposDescuento}" 
+                                    th:value="${tipo}"
+                                    th:text="${tipo.descripcion}"></option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('tipoDescuento')}" class="invalid-feedback d-block">
+                            <span th:errors="*{tipoDescuento}"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="valorDescuento" class="form-label">Valor de Descuento</label>
+                        <div class="input-group">
+                            <span th:if="${promocionDTO.tipoDescuento != null && promocionDTO.tipoDescuento.name() == 'PORCENTAJE'}" 
+                                  class="input-group-text">%</span>
+                            <span th:if="${promocionDTO.tipoDescuento != null && promocionDTO.tipoDescuento.name() == 'MONTO_FIJO'}" 
+                                  class="input-group-text">$</span>
+                            <input type="number" step="0.01" class="form-control" id="valorDescuento" 
+                                   th:field="*{valorDescuento}" required>
+                        </div>
+                        <div th:if="${#fields.hasErrors('valorDescuento')}" class="invalid-feedback d-block">
+                            <span th:errors="*{valorDescuento}"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="fechaInicio" class="form-label">Fecha de Inicio</label>
+                        <input type="date" class="form-control" id="fechaInicio" 
+                               th:field="*{fechaInicio}" required>
+                        <div th:if="${#fields.hasErrors('fechaInicio')}" class="invalid-feedback d-block">
+                            <span th:errors="*{fechaInicio}"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="fechaFin" class="form-label">Fecha de Fin</label>
+                        <input type="date" class="form-control" id="fechaFin" 
+                               th:field="*{fechaFin}" required>
+                        <div th:if="${#fields.hasErrors('fechaFin')}" class="invalid-feedback d-block">
+                            <span th:errors="*{fechaFin}"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="montoMinimo" class="form-label">Monto Mínimo (Opcional)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="0.01" class="form-control" id="montoMinimo" 
+                                   th:field="*{montoMinimo}">
+                        </div>
+                        <div th:if="${#fields.hasErrors('montoMinimo')}" class="invalid-feedback d-block">
+                            <span th:errors="*{montoMinimo}"></span>
+                        </div>
+                    </div>
+                    
+                    <div th:if="${promocionDTO.idPromocion != null}" class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="activa" 
+                               th:field="*{activa}">
+                        <label class="form-check-label" for="activa">Activa</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a th:href="@{/promociones}" class="btn btn-secondary me-md-2">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${promocionDTO.idPromocion == null ? 'Guardar' : 'Actualizar'}"></span>
+                </button>
+            </div>
+        </form>
+    </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts específicos (opcional) -->
+    <div layout:fragment="scripts">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
+          
+        </script>
+        
+        <script>
+        // Actualizar el símbolo del input según el tipo de descuento seleccionado
+        document.getElementById('tipoDescuento').addEventListener('change', function() {
+            const tipo = this.value;
+            const valorInput = document.getElementById('valorDescuento');
+            const simbolo = valorInput.previousElementSibling;
+            
+            if (tipo === 'PORCENTAJE') {
+                simbolo.textContent = '%';
+            } else if (tipo === 'MONTO_FIJO') {
+                simbolo.textContent = '$';
+            }
+        });
+    </script>
+    </div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title layout:fragment="title">Confirmar Eliminación</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Confirmar Eliminación</h3>
+            </div>
+            <div class="card-body">
+                <div class="container mt-4">
+                    <h1 class="mb-4">Confirmar Eliminación</h1>
+                    
+                    <div class="card border-danger">
+                        <div class="card-header bg-danger text-white">
+                            <h3 class="mb-0">¿Eliminar esta relación?</h3>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">Detalles de la relación</h5>
+                            <p class="card-text">
+                                <strong>Promoción:</strong> 
+                                <span th:text="${promocionProducto.nombrePromocion}"></span><br>
+                                
+                                <strong>Producto:</strong> 
+                                <span th:text="${promocionProducto.nombreProducto} ?: 'N/A'"></span><br>
+                                
+                                <strong>Línea de Producto:</strong> 
+                                <span th:text="${promocionProducto.nombreLineaProducto} ?: 'N/A'"></span>
+                            </p>
+                            
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                <strong>Advertencia:</strong> Esta acción no se puede deshacer.
+                            </div>
+                            
+                            <form th:action="@{/promocionproducto/eliminar/{id}(id=${promocionProducto.idPromocionProducto})}" method="post">
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                    <a th:href="@{/promocionproducto}" class="btn btn-secondary me-md-2">
+                                        <i class="bi bi-x-circle"></i> Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="bi bi-check-circle"></i> Confirmar Eliminación
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
